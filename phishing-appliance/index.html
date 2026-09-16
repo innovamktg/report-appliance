@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>&#128737;</text></svg>">
+<title>Phishing Isolation Appliance — Product Assessment</title>
+<style>
+  /* Same institutional light treatment as the sibling demonstration pages:
+     document white + navy, with a three-level risk scale (green / amber / red). */
+  :root {
+    color-scheme: light;
+    --ground: #F4F6F8;
+    --panel: #FFFFFF;
+    --inset: #F0F2F5;
+    --line: #D7DDE3;
+    --text: #1B222B;
+    --muted: #55616D;
+    --navy: #16406F;
+    --navy-dim: rgba(22, 64, 111, .08);
+    --accent: #B0500F;
+    --ok: #2F7D4F;      --ok-dim: rgba(47, 125, 79, .09);
+    --warn: #9A6A00;    --warn-dim: rgba(154, 106, 0, .10);
+    --bad: #A6403A;     --bad-dim: rgba(166, 64, 58, .08);
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  }
+  html { background: var(--ground); }
+  body {
+    background: var(--ground); color: var(--text); font-family: var(--sans);
+    line-height: 1.55; margin: 0; border-top: 4px solid var(--navy);
+    overflow-x: hidden; -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 26px 20px 64px; }
+
+  /* ── header ── */
+  .topbar {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 12px; flex-wrap: wrap; padding-bottom: 18px;
+    border-bottom: 1px solid var(--line); margin-bottom: 44px;
+  }
+  .dept { font-weight: 700; letter-spacing: .18em; font-size: 13.5px; color: var(--navy); }
+  .dept small {
+    display: block; letter-spacing: .04em; font-size: 13px; font-weight: 500;
+    color: var(--muted); margin-top: 3px;
+  }
+  .unit-tag {
+    font-family: var(--mono); font-size: 10.5px; color: var(--muted);
+    letter-spacing: .1em; text-align: right; padding-top: 4px; max-width: 34ch;
+  }
+  h1 {
+    font-size: clamp(30px, 5vw, 42px); line-height: 1.1; font-weight: 700;
+    letter-spacing: -.015em; margin: 0 0 16px; text-wrap: balance; max-width: 22ch;
+  }
+  h1 em { font-style: normal; color: var(--navy); }
+  .lede { font-size: 17px; color: var(--muted); max-width: 62ch; margin: 0 0 26px; }
+  .lede strong { color: var(--text); font-weight: 600; }
+
+  .specs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 52px; }
+  .chip {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .07em;
+    padding: 6px 11px; border: 1px solid var(--line); border-radius: 5px;
+    color: var(--muted); background: var(--panel); white-space: nowrap;
+  }
+  .chip b { color: var(--text); font-weight: 600; }
+
+  /* ── section scaffolding ── */
+  .sect { margin-bottom: 56px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: .18em;
+    color: var(--accent); margin-bottom: 10px;
+  }
+  h2 { font-size: 23px; margin: 0 0 10px; letter-spacing: -.01em; text-wrap: balance; }
+  h3 { font-size: 15.5px; margin: 0 0 7px; }
+  .sect > p { color: var(--muted); max-width: 66ch; margin: 0 0 20px; }
+  .sect > p strong { color: var(--text); }
+  .sect > p code, li code, td code { font-family: var(--mono); font-size: 12.5px; color: var(--text); }
+
+  /* ── demo terminal ── */
+  .term {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    overflow: hidden; box-shadow: 0 1px 3px rgba(27, 34, 43, .06);
+  }
+  .term-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 11px 16px; border-bottom: 1px solid var(--line);
+    font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--muted);
+    flex-wrap: wrap; background: var(--inset);
+  }
+  .term-head .live { color: var(--navy); }
+  .term-body { padding: 20px 20px 24px; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .tab {
+    font-family: var(--mono); font-size: 11.5px; letter-spacing: .04em;
+    background: none; border: 1px solid var(--line); border-radius: 5px;
+    color: var(--muted); padding: 7px 12px; cursor: pointer;
+  }
+  .tab:hover { border-color: var(--navy); color: var(--text); }
+  .tab.on { background: var(--navy-dim); border-color: var(--navy); color: var(--navy); font-weight: 600; }
+  .tab:focus-visible, button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+
+  /* the email as the user sees it */
+  .mail { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--panel); }
+  .mail-hdr { background: var(--inset); padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .mail-hdr div { display: flex; gap: 10px; }
+  .mail-hdr .k { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; color: var(--muted); width: 62px; flex: none; padding-top: 3px; }
+  .mail-hdr .v { overflow-wrap: anywhere; }
+  .mail-hdr .v b { font-weight: 600; }
+  .mail-hdr .v .addr { color: var(--muted); }
+  .mail-body { padding: 16px; font-size: 14.5px; line-height: 1.6; }
+  .mail-body p { margin: 0 0 10px; }
+  .mail-body p:last-child { margin: 0; }
+  .mail-body a { color: #1A5FB4; text-decoration: underline; pointer-events: none; overflow-wrap: anywhere; }
+  .mail-body .btnlink {
+    display: inline-block; background: #1A5FB4; color: #fff; text-decoration: none;
+    padding: 8px 16px; border-radius: 4px; font-weight: 600; font-size: 13.5px; pointer-events: none;
+  }
+  .mail-body .qr {
+    display: inline-block; width: 92px; height: 92px; border: 1px solid var(--line);
+    background:
+      repeating-linear-gradient(90deg, var(--text) 0 6px, transparent 6px 12px),
+      repeating-linear-gradient(0deg, var(--text) 0 6px, transparent 6px 12px);
+    background-blend-mode: multiply; opacity: .85; vertical-align: middle; margin-right: 12px;
+  }
+  .attach {
+    display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px;
+    border: 1px solid var(--line); border-radius: 5px; padding: 6px 10px; background: var(--inset); margin-top: 10px;
+  }
+  .mail-note { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; color: var(--muted); margin: 8px 0 0; }
+
+  .genrow { display: flex; align-items: center; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
+  .btn-gen {
+    font-family: var(--sans); font-size: 15px; font-weight: 700;
+    background: var(--navy); color: #FFFFFF; border: none; border-radius: 6px;
+    padding: 12px 26px; cursor: pointer; letter-spacing: .01em;
+  }
+  .btn-gen:hover { filter: brightness(1.12); }
+  .btn-gen:disabled { opacity: .55; cursor: default; }
+  .genstate { font-family: var(--mono); font-size: 11.5px; color: var(--muted); letter-spacing: .05em; }
+  .genstate.done { color: var(--ok); }
+
+  /* pipeline stages */
+  .stages { margin-top: 20px; display: none; }
+  .stages.show { display: block; }
+  .stage {
+    border: 1px solid var(--line); border-radius: 8px; margin-bottom: 10px; background: var(--panel);
+    opacity: .38; transition: opacity .3s;
+  }
+  .stage.on { opacity: 1; }
+  .stage-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 9px 14px; border-bottom: 1px solid var(--line); background: var(--inset);
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: .13em; color: var(--muted);
+  }
+  .stage-head .where { color: var(--navy); }
+  .stage-head .st { color: var(--muted); }
+  .stage-head .st.run::before { content: "● "; color: var(--warn); }
+  .stage-head .st.ok::before { content: "● "; color: var(--ok); }
+  .stage-head .st.skip { color: var(--muted); }
+  .stage-body { padding: 10px 14px 12px; }
+  .checks { list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
+  .checks li {
+    display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 5px 0;
+    border-bottom: 1px dashed var(--line); opacity: 0; transform: translateY(2px);
+    transition: opacity .25s, transform .25s;
+  }
+  .checks li.in { opacity: 1; transform: none; }
+  .checks li:last-child { border-bottom: 0; }
+  .checks .r { font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; white-space: nowrap; }
+  .checks .r.ok { color: var(--ok); } .checks .r.warn { color: var(--warn); } .checks .r.bad { color: var(--bad); } .checks .r.na { color: var(--muted); }
+  .checks .k { color: var(--text); }
+  .checks .k small { display: block; color: var(--muted); font-size: 12.5px; }
+  .escal {
+    margin-top: 8px; font-family: var(--mono); font-size: 11.5px; letter-spacing: .04em; color: var(--muted);
+    border-top: 1px solid var(--line); padding-top: 8px;
+  }
+  .escal b { color: var(--text); font-weight: 600; }
+
+  /* verdict */
+  .verdict { margin-top: 18px; display: none; border-radius: 10px; border: 1px solid; padding: 20px 22px; }
+  .verdict.show { display: block; }
+  .verdict.low  { border-color: var(--ok);   background: var(--ok-dim); }
+  .verdict.sus  { border-color: var(--warn); background: var(--warn-dim); }
+  .verdict.high { border-color: var(--bad);  background: var(--bad-dim); }
+  .verdict .vlabel { font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; color: var(--muted); margin-bottom: 6px; }
+  .verdict .vtitle { font-size: 24px; font-weight: 700; letter-spacing: -.01em; margin: 0 0 10px; }
+  .verdict.low .vtitle { color: var(--ok); } .verdict.sus .vtitle { color: var(--warn); } .verdict.high .vtitle { color: var(--bad); }
+  .verdict .vtext { font-size: 15px; line-height: 1.7; }
+  .verdict .vtext p { margin: 0 0 8px; }
+  .verdict .vtext p.rec { margin: 12px 0 0; font-weight: 600; color: var(--text); }
+  .caret {
+    display: inline-block; width: 8px; height: 17px; vertical-align: -3px;
+    background: var(--navy); animation: blink 0.9s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* evidence table for IT */
+  .audit { margin-top: 18px; display: none; }
+  .audit.show { display: block; }
+  .audit-head { font-family: var(--mono); font-size: 11px; letter-spacing: .13em; margin-bottom: 10px; color: var(--navy); }
+  .audit table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .audit-scroll { overflow-x: auto; }
+  .audit th {
+    text-align: left; font-family: var(--mono); font-size: 10px; letter-spacing: .12em;
+    color: var(--muted); font-weight: 500; padding: 6px 10px; border-bottom: 1px solid var(--line);
+  }
+  .audit td { padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .audit td.fact { font-weight: 600; white-space: nowrap; }
+  .audit td.src { font-family: var(--mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+  .audit td.v { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+  .audit td.v.ok { color: var(--ok); } .audit td.v.warn { color: var(--warn); } .audit td.v.bad { color: var(--bad); } .audit td.v.na { color: var(--muted); }
+  .audit .note-extra { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+  .audit .note-extra b { color: var(--navy); font-weight: 600; }
+
+  /* ── architecture flow ── */
+  .flow { display: grid; grid-template-columns: 1fr; gap: 0; }
+  .fstep {
+    display: grid; grid-template-columns: 36px 1fr; gap: 14px; align-items: start;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px;
+  }
+  .fstep + .fstep { margin-top: 8px; position: relative; }
+  .fstep + .fstep::before {
+    content: ""; position: absolute; left: 33px; top: -9px; width: 2px; height: 8px; background: var(--line);
+  }
+  .fstep .n { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--navy); font-weight: 600; padding-top: 3px; }
+  .fstep h3 { margin-bottom: 4px; }
+  .fstep p { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .fstep .where { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; color: var(--accent); margin-bottom: 3px; }
+
+  /* ── two-column cards ── */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    padding: 18px 18px 16px; box-shadow: 0 1px 3px rgba(27, 34, 43, .05);
+  }
+  .card p { font-size: 13.5px; color: var(--muted); margin: 0; }
+  .card ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; color: var(--muted); }
+  .card li { margin-bottom: 3px; }
+  .card.has { border-top: 3px solid var(--ok); }
+  .card.hasnot { border-top: 3px solid var(--bad); }
+
+  /* ── evidence record ── */
+  .record {
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.7; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; white-space: pre-wrap; margin: 0;
+    overflow-x: auto;
+  }
+  .record .c { color: var(--muted); }
+  .record .y { color: var(--bad); font-weight: 600; } .record .n { color: var(--ok); font-weight: 600; }
+  .arrow { font-family: var(--mono); color: var(--muted); text-align: center; padding: 6px 0; font-size: 12px; letter-spacing: .1em; }
+
+  /* ── assessment tables ── */
+  .qtable { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .qtable th {
+    text-align: left; font-family: var(--mono); font-size: 10px; letter-spacing: .12em;
+    color: var(--muted); font-weight: 500; padding: 9px 12px; border-bottom: 1px solid var(--line); background: var(--inset);
+  }
+  .qtable td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .qtable tr:last-child td { border-bottom: 0; }
+  .qtable td.area { font-weight: 600; white-space: nowrap; }
+  .qtable td.lvl { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; white-space: nowrap; }
+  .qtable td.lvl.h { color: var(--bad); } .qtable td.lvl.m { color: var(--warn); } .qtable td.lvl.l { color: var(--ok); }
+  .tscroll { overflow-x: auto; }
+
+  .phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .phase { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  .phase .ph { font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; color: var(--accent); margin-bottom: 6px; }
+  .phase ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
+  .phase li { margin-bottom: 4px; }
+
+  /* ── method / CTA / footer ── */
+  .method {
+    border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px;
+    font-size: 13px; color: var(--muted); background: var(--panel);
+  }
+  .method b { color: var(--text); }
+  .cta {
+    background: var(--navy-dim); border: 1px solid var(--navy); border-radius: 10px;
+    padding: 24px; text-align: center;
+  }
+  .cta p { margin: 0; font-size: 16px; max-width: 52ch; margin-inline: auto; }
+  .cta p b { color: var(--navy); }
+  footer {
+    border-top: 1px solid var(--line); margin-top: 60px; padding-top: 18px;
+    display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    font-size: 12.5px; color: var(--muted);
+  }
+  footer span { max-width: 46ch; }
+
+  @media (max-width: 640px) {
+    .grid, .phases { grid-template-columns: 1fr; }
+    .audit td.fact, .audit td.v, .qtable td.area, .qtable td.lvl { white-space: normal; }
+    .unit-tag { text-align: left; }
+    .checks li { grid-template-columns: 1fr; gap: 2px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .caret { animation: none; }
+    .stage, .checks li { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="dept">PRODUCT ASSESSMENT BRIEF
+      <small>Local AI Phishing Analysis &amp; Isolation Appliance</small>
+    </div>
+    <div class="unit-tag">CONCEPT ASSESSMENT · ILLUSTRATIVE WALKTHROUGH · NOT A LIVE ANALYSIS</div>
+  </div>
+
+  <h1>Not sure whether an email is real? <em>Check it safely before you click.</em></h1>
+  <p class="lede">
+    A locally operated system that lets an employee hand a suspicious email to a dedicated
+    on-premises appliance <strong>before</strong> clicking a link, opening an attachment,
+    scanning a QR code, or typing a password. A lightweight endpoint app performs a
+    non-executing first look; anything risky is detonated inside a disposable, isolated
+    environment on the appliance, and a locally running AI turns the collected evidence
+    into a plain-language verdict.
+  </p>
+  <div class="specs">
+    <div class="chip">USER ACTION <b>ONE BUTTON</b></div>
+    <div class="chip">ANALYSIS <b>ON-PREMISES</b></div>
+    <div class="chip">AI <b>RUNS LOCALLY</b></div>
+    <div class="chip">HOSTILE CONTENT <b>NEVER ON THE USER'S PC</b></div>
+    <div class="chip">STAGE <b>ASSESSMENT</b></div>
+  </div>
+
+  <!-- ───────────────────────── 01 · WALKTHROUGH ───────────────────────── -->
+  <div class="sect">
+    <div class="eyebrow">01 · THE USER EXPERIENCE</div>
+    <h2>Four suspicious emails, one button, a verdict the user can act on</h2>
+    <p>
+      Pick a sample message and press <strong>Check Suspicious Email</strong>. The walkthrough
+      shows the three stages the brief describes — the non-executing check on the endpoint,
+      escalation to the appliance's isolated environment, and the AI's evidence-grounded
+      assessment — and ends with the technical record IT would see. Everything below is a
+      scripted illustration of the proposed behaviour; no message is actually analysed on this
+      page, and every sender, domain, and person is fictional.
+    </p>
+
+    <div class="term">
+      <div class="term-head">
+        <span>ENDPOINT APP · SUBMIT A SUSPICIOUS MESSAGE</span>
+        <span class="live">● ILLUSTRATIVE WALKTHROUGH</span>
+      </div>
+      <div class="term-body">
+        <div class="tabs" id="tabs"></div>
+
+        <div class="mail" id="mail"></div>
+        <div class="mail-note">THE MESSAGE AS THE EMPLOYEE SEES IT · LINKS ARE INERT ON THIS PAGE</div>
+
+        <div class="genrow">
+          <button class="btn-gen" id="gen">Check Suspicious Email</button>
+          <span class="genstate" id="state"></span>
+        </div>
+
+        <div class="stages" id="stages">
+          <div class="stage" id="s1">
+            <div class="stage-head">
+              <span><span class="where">STAGE 1 · ENDPOINT</span> &nbsp;STATIC INSPECTION — NOTHING IS EXECUTED, NOTHING IS FETCHED</span>
+              <span class="st" id="s1st"></span>
+            </div>
+            <div class="stage-body">
+              <ul class="checks" id="s1checks"></ul>
+              <div class="escal" id="s1escal"></div>
+            </div>
+          </div>
+          <div class="stage" id="s2">
+            <div class="stage-head">
+              <span><span class="where">STAGE 2 · APPLIANCE</span> &nbsp;DISPOSABLE ISOLATED ENVIRONMENT — BEHAVIOUR OBSERVED, THEN DESTROYED</span>
+              <span class="st" id="s2st"></span>
+            </div>
+            <div class="stage-body">
+              <ul class="checks" id="s2checks"></ul>
+              <div class="escal" id="s2escal"></div>
+            </div>
+          </div>
+          <div class="stage" id="s3">
+            <div class="stage-head">
+              <span><span class="where">STAGE 3 · APPLIANCE</span> &nbsp;LOCAL AI READS THE EVIDENCE AND WRITES THE ASSESSMENT</span>
+              <span class="st" id="s3st"></span>
+            </div>
+            <div class="stage-body">
+              <div class="verdict" id="verdict">
+                <div class="vlabel">ASSESSMENT SHOWN TO THE EMPLOYEE</div>
+                <div class="vtitle" id="vtitle"></div>
+                <div class="vtext" id="vtext" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="audit" id="audit">
+          <div class="audit-head">EVIDENCE RECORD — WHAT IT / SECURITY SEES BEHIND THE VERDICT</div>
+          <div class="audit-scroll">
+          <table>
+            <thead><tr><th>OBSERVATION</th><th>RESULT</th><th>SOURCE</th></tr></thead>
+            <tbody id="audit-rows"></tbody>
+          </table>
+          </div>
+          <div class="note-extra" id="audit-extra"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────── 02 · ARCHITECTURE ───────────────────────── -->
+  <div class="sect">
+    <div class="eyebrow">02 · HOW IT WOULD WORK</div>
+    <h2>Two components, one escalation path</h2>
+    <p>
+      <strong>Component A</strong> is a lightweight endpoint application — a Windows app,
+      Outlook add-in, browser interface, or equivalent — that accepts a message by button or
+      drag-and-drop and inspects it without executing anything. <strong>Component B</strong>
+      is a dedicated on-premises appliance that receives messages exceeding a configurable risk
+      threshold and examines them inside an isolated, disposable environment. The user's own
+      computer is never used to touch potentially malicious content.
+    </p>
+    <div class="flow">
+      <div class="fstep"><div class="n">01</div><div><div class="where">ENDPOINT</div><h3>Employee submits the message</h3><p>"Check Suspicious Email" in the mail client, or drag the message into the app. No security vocabulary required.</p></div></div>
+      <div class="fstep"><div class="n">02</div><div><div class="where">ENDPOINT</div><h3>Non-executing static inspection</h3><p>Sender and display name, Reply-To, headers, SPF / DKIM / DMARC, sender–domain inconsistencies, embedded and shortened URLs, displayed-versus-actual destinations, attachment names and types, HTML structure, QR codes, Unicode look-alike characters, known indicators, and social-engineering characteristics. Produces a preliminary risk score.</p></div></div>
+      <div class="fstep"><div class="n">03</div><div><div class="where">ENDPOINT → APPLIANCE</div><h3>Escalation above a configurable threshold</h3><p>Low-risk messages get an answer immediately. Anything above the threshold — or anything the user asks to be checked more deeply — is transferred to the appliance.</p></div></div>
+      <div class="fstep"><div class="n">04</div><div><div class="where">APPLIANCE</div><h3>Disposable isolated environment</h3><p>A fresh VM (or container for lower-risk processing) with isolated virtual networking, simulated or restricted Internet, no production credentials, and no route to the organisation's network.</p></div></div>
+      <div class="fstep"><div class="n">05</div><div><div class="where">APPLIANCE</div><h3>Controlled examination and evidence collection</h3><p>Browser automation follows links and records redirect chains, final destinations, scripts, credential forms, and downloads. Attachments get static analysis, then policy-permitted dynamic execution with process, file-system, registry, and network monitoring.</p></div></div>
+      <div class="fstep"><div class="n">06</div><div><div class="where">APPLIANCE</div><h3>Local AI analyses the evidence</h3><p>Conventional tooling and the sandbox produce structured facts. The AI reads those facts — not just the email's prose — and writes the assessment, keeping the technical evidence attached for IT.</p></div></div>
+      <div class="fstep"><div class="n">07</div><div><div class="where">APPLIANCE → USER / IT</div><h3>Verdict, explanation, recommendation</h3><p>LOW RISK, SUSPICIOUS, or HIGH RISK — DO NOT INTERACT, with a short plain-language explanation. The environment is destroyed; the evidence record is retained for IT.</p></div></div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────── 03 · ISOLATION ───────────────────────── -->
+  <div class="sect">
+    <div class="eyebrow">03 · THE ISOLATED ENVIRONMENT</div>
+    <h2>Let the content reveal itself where it can't hurt anything</h2>
+    <p>
+      The appliance must use isolation appropriate to hostile content. The objective is to let
+      a suspicious link or file behave naturally while guaranteeing that the behaviour cannot
+      reach the employee's workstation or the production network.
+    </p>
+    <div class="grid">
+      <div class="card has">
+        <h3>What the analysis environment has</h3>
+        <ul>
+          <li>Disposable virtual machines restored from a clean snapshot for every job</li>
+          <li>Containers for lower-risk processing (parsing, static checks, rendering)</li>
+          <li>Isolated virtual networking with restricted, policy-controlled outbound access</li>
+          <li>Simulated Internet and DNS services so malware "sees" a network without reaching one</li>
+          <li>HTTP / HTTPS observation and browser automation</li>
+          <li>File-system, process, registry, and network-connection monitoring</li>
+          <li>Automatic destruction and restoration after each analysis</li>
+        </ul>
+      </div>
+      <div class="card hasnot">
+        <h3>What it must never have</h3>
+        <ul>
+          <li>Production user credentials or session tokens</li>
+          <li>Access to internal production systems</li>
+          <li>Trusted access to the organisation's network</li>
+          <li>Real employee identity or organisational data that could be submitted to a suspicious site</li>
+          <li>Persistence between jobs — nothing survives the teardown</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────── 04 · EVIDENCE ───────────────────────── -->
+  <div class="sect">
+    <div class="eyebrow">04 · WHAT GETS OBSERVED</div>
+    <h2>URLs and attachments, examined in stages</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>URL examination</h3>
+        <p>Inside the isolated browser, the appliance may observe:</p>
+        <ul>
+          <li>Redirect chains, domain changes, and the final destination</li>
+          <li>Scripts executed by the page and external resources loaded</li>
+          <li>Credential-collection attempts and imitation login pages</li>
+          <li>Unexpected downloads and download behaviour</li>
+          <li>Network destinations contacted</li>
+          <li>Page changes following interaction</li>
+        </ul>
+        <p style="margin-top:10px">Initially the system should not submit real employee credentials or organisational information to suspicious sites; decoy interaction, if any, is a policy decision for the assessment.</p>
+      </div>
+      <div class="card">
+        <h3>Attachment analysis</h3>
+        <p>First a static pass with no execution; then, depending on risk, file type, configuration, and policy, detonation in a disposable VM:</p>
+        <ul>
+          <li>File-type inconsistencies, executable content, scripts, macros</li>
+          <li>Child processes and attempted system modifications</li>
+          <li>File creation, registry / configuration changes, persistence behaviour</li>
+          <li>Outbound communications and attempted downloads</li>
+        </ul>
+        <p style="margin-top:10px">The assessment team must determine specifically which forms of dynamic attachment execution can be performed safely and reliably on the proposed hardware.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────── 05 · AI LAYER ───────────────────────── -->
+  <div class="sect">
+    <div class="eyebrow">05 · THE AI LAYER</div>
+    <h2>The AI is the analyst, not the detector</h2>
+    <p>
+      AI is deliberately <strong>not</strong> the sole detection mechanism. Conventional
+      security components and the isolated environment generate factual evidence; the locally
+      running model reads that evidence and produces an understandable, grounded conclusion.
+      This reduces dependence on a model simply judging whether the language of an email
+      "sounds like phishing" — a judgement that becomes worthless as attackers use the same
+      generative tools.
+    </p>
+    <div class="arrow">SECURITY TELEMETRY &nbsp;→&nbsp; STRUCTURED EVIDENCE &nbsp;→&nbsp; LOCAL AI ANALYSIS &nbsp;→&nbsp; UNDERSTANDABLE CONCLUSION</div>
+<pre class="record"><span class="c"># analysis record · what the model is given (excerpt)</span>
+sender_authentication:            <span class="n">PASS</span>   <span class="c"># for the sending domain, which is not the claimed brand</span>
+reply_to_mismatch:                <span class="y">YES</span>
+embedded_urls:                    1
+redirect_count:                   4
+final_domain_differs_from_shown:  <span class="y">YES</span>
+credential_page_detected:         <span class="y">YES</span>
+known_organizational_destination: <span class="n">NO</span>
+suspicious_download:              <span class="n">NO</span>
+unusual_script_behaviour:         <span class="y">YES</span></pre>
+    <p style="margin-top:14px">
+      The model's task is bounded: explain what the evidence shows, in the user's terms, and
+      recommend an action. It cannot assert an observation that is not in the record, and the
+      record is retained alongside the verdict so IT can check every claim.
+    </p>
+  </div>
+
+  <!-- ───────────────────────── 06 · RESILIENCE ───────────────────────── -->
+  <div class="sect">
+    <div class="eyebrow">06 · BUILT FOR THE GENERATIVE-AI ERA</div>
+    <h2>Assume the writing will be perfect. Judge the behaviour.</h2>
+    <p>
+      The design assumption is that future malicious emails will be indistinguishable from
+      legitimate business correspondence on writing quality alone: professional, grammatical,
+      personalised, and consistent with the impersonated brand. A message may pass conventional
+      filters and still be an attack.
+    </p>
+    <div class="grid">
+      <div class="card">
+        <h3>What a perfect email cannot fake</h3>
+        <p>Where the link actually goes. How many times it redirects. Whether the final page asks for a password and where it posts it. Whether an attachment spawns a shell, writes to a startup location, or calls out. These are observed, not inferred from tone.</p>
+      </div>
+      <div class="card">
+        <h3>Why that keeps the product relevant</h3>
+        <p>As attacker language models improve, style-based classifiers degrade. Behavioural and technical evidence does not: a credential-harvesting page is a credential-harvesting page regardless of how convincing the email that led there was.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────── 07 · ASSESSMENT ───────────────────────── -->
+  <div class="sect">
+    <div class="eyebrow">07 · ASSESSMENT — WHAT THE TEAM MUST DETERMINE</div>
+    <h2>Open questions, risks, and a suggested path</h2>
+    <p>
+      The brief asks the assessment team to investigate several things rather than assuming
+      them. The table below collects those questions with an initial view of the difficulty
+      each represents. The ratings are a starting position for the assessment, not a finding.
+    </p>
+    <div class="tscroll">
+    <table class="qtable">
+      <thead><tr><th>AREA</th><th>QUESTION THE ASSESSMENT MUST ANSWER</th><th>DIFFICULTY</th></tr></thead>
+      <tbody>
+        <tr><td class="area">Isolation strength</td><td>Which combination of VMs, snapshots, containers, and virtual networking gives isolation appropriate to hostile content on the proposed hardware? What is the escape surface, and how is it kept patched?</td><td class="lvl h">HIGH</td></tr>
+        <tr><td class="area">Dynamic attachment execution</td><td>Which file types can be detonated safely and reliably on the appliance? Office documents with macros, scripts, archives, and installers each need a different runtime and a different containment story. Executables and unknown binaries may need to be static-only initially.</td><td class="lvl h">HIGH</td></tr>
+        <tr><td class="area">Outbound Internet policy</td><td>Following a redirect chain needs real (or proxied) Internet; malware detonation is safer against a simulated Internet. Define which jobs get which, how egress is restricted, and how the appliance's own IP is protected from attribution.</td><td class="lvl m">MEDIUM</td></tr>
+        <tr><td class="area">Evasion</td><td>Phishing kits fingerprint sandboxes, geofence, serve blank pages to automation, and detonate only on user interaction or after delays. Decide how the browser is disguised, what interaction is scripted, and how "no behaviour observed" is reported honestly (see sample 3 above).</td><td class="lvl h">HIGH</td></tr>
+        <tr><td class="area">Local AI capacity</td><td>Which model runs on the appliance's hardware with acceptable latency, and how is it constrained to the evidence record so it cannot invent observations? Establish a grounding test suite before choosing a model.</td><td class="lvl m">MEDIUM</td></tr>
+        <tr><td class="area">Threat intelligence</td><td>"Where permitted" implies some deployments are fully offline. Define the product's behaviour with and without reputation feeds, and how feeds are updated on-premises.</td><td class="lvl m">MEDIUM</td></tr>
+        <tr><td class="area">Endpoint integration</td><td>Outlook add-in versus standalone Windows app versus browser interface: which is deployable across the target customers' environments, and how is the message transferred to the appliance without passing hostile content through the user's session?</td><td class="lvl m">MEDIUM</td></tr>
+        <tr><td class="area">Privacy and data handling</td><td>Submitted emails may contain personal or sensitive business content. Define retention of the evidence record, who can view it, and what leaves the appliance (ideally nothing).</td><td class="lvl l">LOW</td></tr>
+        <tr><td class="area">Verdict calibration</td><td>Three levels must be reproducible and defensible. Decide the threshold policy, what "SUSPICIOUS" must say when evidence is incomplete, and how false LOW RISK verdicts are measured and reported.</td><td class="lvl m">MEDIUM</td></tr>
+        <tr><td class="area">Hardware and cost</td><td>The brief refers to "the proposed hardware" but the received text does not specify it. Detonation capacity (concurrent VMs), storage for snapshots and evidence, and AI inference all compete for the same box.</td><td class="lvl m">MEDIUM</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3 style="margin-top:28px">A staged path that keeps each release honest</h3>
+    <div class="phases">
+      <div class="phase">
+        <div class="ph">PHASE 1 · STATIC + URL</div>
+        <b>Endpoint app + appliance URL analysis</b>
+        <ul>
+          <li>Non-executing static inspection on the endpoint</li>
+          <li>Isolated browser follows links: redirects, final page, credential forms, downloads</li>
+          <li>Attachments static-only</li>
+          <li>Local AI explains the evidence record</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="ph">PHASE 2 · DETONATION</div>
+        <b>Policy-controlled attachment execution</b>
+        <ul>
+          <li>Disposable VMs for document and script file types approved in Phase 1's assessment</li>
+          <li>Process, file, registry, and network telemetry into the evidence record</li>
+          <li>Simulated Internet services</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <div class="ph">PHASE 3 · HARDENING</div>
+        <b>Evasion resistance and scale</b>
+        <ul>
+          <li>Sandbox fingerprint resistance, scripted interaction, delayed detonation</li>
+          <li>Threat-intelligence integration where permitted</li>
+          <li>Concurrency, reporting, and IT dashboard</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="sect">
+    <div class="method">
+      <b>About this page.</b> This is a product-concept assessment prepared from the written
+      brief. The walkthrough above is scripted to illustrate the proposed user experience and
+      evidence flow; no email is analysed and no sandbox runs on this page. All senders,
+      domains, organisations, and people in the samples are fictional. The brief received for
+      this assessment ended part-way through section 10 (resilience against generative AI);
+      any later sections — hardware, privacy, or commercial requirements — were not available
+      and are reflected only as open questions in section 07.
+    </div>
+  </div>
+
+  <div class="cta">
+    <p><b>Next step for the assessment team:</b><br>
+    Resolve the HIGH-difficulty rows in section 07 — isolation strength, dynamic attachment
+    execution, and evasion — on the intended hardware before committing to the Phase 2 scope.</p>
+  </div>
+
+  <footer>
+    <span>Product assessment — Local AI Phishing Analysis &amp; Isolation Appliance. Concept stage.</span>
+    <span>All samples fictional. Illustrative only; not a live security tool.</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var SAMPLES = [
+    {
+      label: "Microsoft 365 password expiry",
+      from: { name: "Microsoft 365 Admin Center", addr: "notifications@m365-account-notices.co" },
+      replyTo: "support-desk@mail-reverify.net",
+      subject: "Action required: your password expires in 24 hours",
+      body: '<p>Hello Priya,</p><p>Your Microsoft 365 password for <b>priya.nair@northgate-logistics.example</b> expires in 24 hours. To avoid interruption to Outlook, Teams and SharePoint, please confirm your credentials now.</p><p><a class="btnlink">Keep my current password</a></p><p>Link: <a>https://login.microsoftonline.com/common/reprocess</a></p><p>Thank you,<br>Microsoft 365 Admin Center</p>',
+      s1: [
+        ["Displayed sender vs. sending domain", "Claims Microsoft; sent from m365-account-notices.co", "warn"],
+        ["SPF / DKIM / DMARC", "PASS for m365-account-notices.co — authenticates the sender, not the claimed brand", "ok"],
+        ["Reply-To mismatch", "Reply-To is a third domain: mail-reverify.net", "bad"],
+        ["Displayed link vs. actual destination", "Text shows login.microsoftonline.com; href is secure-docs-view.net/r/8f2a", "bad"],
+        ["Urgency / social-engineering cues", "24-hour deadline, service-loss threat", "warn"],
+        ["Attachments", "None", "na"]
+      ],
+      s1escal: "PRELIMINARY SCORE <b>82 / 100</b> · THRESHOLD <b>40</b> · <b>ESCALATED TO APPLIANCE</b>",
+      s2: [
+        ["Fresh VM from clean snapshot, isolated network, no credentials", "Ready in 3.1 s", "ok"],
+        ["Followed href in isolated browser", "secure-docs-view.net → lnk-fwd.io → cdn-auth-portal.com → login-msft-verify.com", "bad"],
+        ["Redirect count", "3 additional domains", "bad"],
+        ["Final page", "Microsoft 365 sign-in imitation; password form posts to login-msft-verify.com", "bad"],
+        ["Final domain on the authorised Microsoft login list", "NO", "bad"],
+        ["Downloads / unusual script behaviour", "No download; obfuscated script rewrites form action after 2 s", "warn"],
+        ["Environment destroyed", "Snapshot reverted", "ok"]
+      ],
+      s2escal: "EVIDENCE RECORD COMPLETE · 11 OBSERVATIONS · PASSED TO LOCAL AI",
+      level: "high", title: "HIGH RISK — DO NOT INTERACT",
+      text: [
+        "The message claims to originate from Microsoft 365.",
+        "The displayed link appears to reference Microsoft; however, the actual destination is hosted on an unrelated domain.",
+        "The destination subsequently redirects the browser through three additional domains and presents a Microsoft 365 credential-entry page. The destination is not an authorised Microsoft login domain.",
+        "Recommendation: Do not enter credentials. Report this message to IT."
+      ],
+      audit: [
+        ["sender_authentication", "PASS", "ok", "SPF/DKIM aligned for m365-account-notices.co (not microsoft.com)"],
+        ["reply_to_mismatch", "YES", "bad", "Reply-To: support-desk@mail-reverify.net"],
+        ["embedded_urls", "1", "na", "href: hxxps://secure-docs-view[.]net/r/8f2a"],
+        ["redirect_count", "4", "bad", "302 → 302 → JS redirect → 302"],
+        ["final_domain_differs_from_shown", "YES", "bad", "login-msft-verify[.]com ≠ login.microsoftonline.com"],
+        ["credential_page_detected", "YES", "bad", "password input; form action → login-msft-verify[.]com/auth"],
+        ["known_organizational_destination", "NO", "bad", "not on tenant allow-list"],
+        ["suspicious_download", "NO", "ok", "no file transfer observed"],
+        ["unusual_script_behaviour", "YES", "warn", "obfuscated script mutates form action post-load"]
+      ],
+      extra: "The email authenticates perfectly — for a domain that is not Microsoft. Authentication results say who sent it, not who they claim to be, and the verdict rests on where the link actually went."
+    },
+    {
+      label: "Invoice attachment",
+      from: { name: "Accounts Payable — Halden Freight", addr: "ap@halden-freight-invoices.com" },
+      replyTo: "ap@halden-freight-invoices.com",
+      subject: "Overdue invoice 4471 — remittance detail attached",
+      body: '<p>Good afternoon,</p><p>Please find attached the remittance detail for invoice 4471, which our records show as 12 days overdue. Kindly review the attached document and confirm the payment date at your earliest convenience.</p><p>Regards,<br>Marta Ellison<br>Accounts Payable, Halden Freight</p><div class="attach">📎 Invoice_4471_Remittance.doc · 212 KB</div>',
+      s1: [
+        ["Displayed sender vs. sending domain", "Halden Freight is a known vendor, but its real domain is haldenfreight.example", "warn"],
+        ["SPF / DKIM / DMARC", "PASS for halden-freight-invoices.com — a look-alike registered recently", "warn"],
+        ["Reply-To mismatch", "No", "ok"],
+        ["Embedded URLs", "None", "na"],
+        ["Attachment type inspection", "Extension .doc; container is OLE2 with an embedded VBA project (AutoOpen)", "bad"],
+        ["Language / social-engineering cues", "Professional, no errors; mild payment pressure", "na"]
+      ],
+      s1escal: "PRELIMINARY SCORE <b>67 / 100</b> · THRESHOLD <b>40</b> · <b>ESCALATED TO APPLIANCE</b>",
+      s2: [
+        ["Static analysis on appliance", "Macro obfuscated; string decoding reveals a PowerShell command", "bad"],
+        ["Policy check: dynamic execution permitted for Office documents", "YES — detonated in disposable Windows VM with simulated Internet", "ok"],
+        ["Process activity", "WINWORD.EXE → powershell.exe (hidden window, encoded command)", "bad"],
+        ["Network activity", "Attempted download from cdn-update-svc.top:443 — answered by the simulated Internet, not the real one", "bad"],
+        ["File-system / persistence", "Wrote svc_update.vbs to the Startup folder", "bad"],
+        ["Registry / configuration changes", "Run key added under HKCU", "bad"],
+        ["Environment destroyed", "Snapshot reverted", "ok"]
+      ],
+      s2escal: "EVIDENCE RECORD COMPLETE · 12 OBSERVATIONS · PASSED TO LOCAL AI",
+      level: "high", title: "HIGH RISK — DO NOT OPEN THE ATTACHMENT",
+      text: [
+        "The message appears to come from Halden Freight, a real vendor, but was sent from a look-alike domain registered recently, not the vendor's actual domain.",
+        "The attached document contains a hidden macro. When opened in the isolated test environment it silently launched a command shell, tried to download a file from an unrelated server, and installed itself to run every time the computer starts.",
+        "Recommendation: Do not open the attachment. Report this message to IT and, if you have a genuine overdue invoice with this vendor, contact them using a phone number you already have."
+      ],
+      audit: [
+        ["sender_authentication", "PASS", "ok", "SPF/DKIM aligned for halden-freight-invoices[.]com"],
+        ["lookalike_of_known_vendor", "YES", "bad", "haldenfreight.example on vendor list; domain age 6 days"],
+        ["attachment_type_mismatch", "YES", "bad", ".doc extension; OLE2 container with VBA project"],
+        ["macro_present", "YES (AutoOpen)", "bad", "olevba: AutoExec + Shell + obfuscated strings"],
+        ["child_processes", "powershell.exe", "bad", "-w hidden -enc …"],
+        ["outbound_connection_attempt", "YES", "bad", "cdn-update-svc[.]top:443 (simulated)"],
+        ["persistence_behaviour", "YES", "bad", "Startup folder + HKCU Run key"],
+        ["embedded_urls", "0", "na", "—"],
+        ["known_organizational_destination", "N/A", "na", "no URL to evaluate"]
+      ],
+      extra: "The email text alone gives almost nothing away — the sender is a real vendor name, the wording is professional, and the request is ordinary. The verdict comes entirely from what the attachment did when it was allowed to run somewhere safe."
+    },
+    {
+      label: "QR code document request",
+      from: { name: "DocuSign", addr: "dse@docusign.net" },
+      replyTo: "dse@docusign.net",
+      subject: "Please review and sign: Updated Employee Handbook Acknowledgement",
+      body: '<p><span class="qr" role="img" aria-label="QR code"></span><b>Scan the QR code with your phone to review and sign.</b></p><p>This document expires in 48 hours.</p>',
+      s1: [
+        ["Displayed sender vs. sending domain", "Claims DocuSign; header analysis shows docusign.net display with a forged From, DMARC fails", "bad"],
+        ["SPF / DKIM / DMARC", "SPF FAIL · DKIM none · DMARC FAIL", "bad"],
+        ["Message structure", "Body is almost entirely an image; no text links to inspect", "warn"],
+        ["QR code decoded (locally, not scanned)", "hxxps://qrl-view[.]cc/s/71ka", "warn"],
+        ["Shortened / redirector URL", "YES", "warn"],
+        ["Urgency cues", "48-hour expiry", "warn"]
+      ],
+      s1escal: "PRELIMINARY SCORE <b>74 / 100</b> · THRESHOLD <b>40</b> · <b>ESCALATED TO APPLIANCE</b>",
+      s2: [
+        ["Followed decoded QR URL in isolated mobile-profile browser", "qrl-view.cc → sign-review-portal.net", "warn"],
+        ["Final domain registration age", "3 days", "bad"],
+        ["Final page content", "Blank page returned to the analysis browser; a second attempt with a different profile returned HTTP 403", "warn"],
+        ["Credential page observed", "NO — the destination would not render for the appliance", "na"],
+        ["Downloads / scripts", "None observed", "na"],
+        ["Environment destroyed", "Snapshot reverted", "ok"]
+      ],
+      s2escal: "EVIDENCE RECORD COMPLETE · 9 OBSERVATIONS · DESTINATION DID NOT RENDER · PASSED TO LOCAL AI",
+      level: "sus", title: "SUSPICIOUS",
+      text: [
+        "The message claims to be from DocuSign, but it failed the checks that prove a sender is who they say they are.",
+        "The QR code leads through a link-shortening service to a website that was created three days ago. When the appliance visited it, the site refused to show anything, which is common for sites that only reveal themselves to real phones. The appliance could not confirm what the site does.",
+        "Recommendation: Do not scan the QR code. If you are expecting a document to sign, open DocuSign by typing its address yourself. Report this message to IT."
+      ],
+      audit: [
+        ["sender_authentication", "FAIL", "bad", "SPF fail; no DKIM; DMARC p=reject fail for docusign.net"],
+        ["image_only_body", "YES", "warn", "1 inline image, 0 text links"],
+        ["qr_code_present", "YES", "warn", "decoded on endpoint → hxxps://qrl-view[.]cc/s/71ka"],
+        ["redirect_count", "1", "warn", "qrl-view[.]cc → sign-review-portal[.]net"],
+        ["final_domain_age_days", "3", "bad", "registered 3 days before message receipt"],
+        ["final_page_rendered", "NO", "na", "blank → 403 on retry (possible sandbox / geo fencing)"],
+        ["credential_page_detected", "UNKNOWN", "na", "not observable"],
+        ["known_organizational_destination", "NO", "bad", "not docusign.com / docusign.net"],
+        ["suspicious_download", "NO", "ok", "none observed"]
+      ],
+      extra: "This is the honest middle verdict. The appliance did not see a credential page, so it does not claim one. It reports what it did see — failed authentication, a QR-to-shortener chain, a three-day-old domain, and a site that hides from analysis — and lets that carry the recommendation."
+    },
+    {
+      label: "Payroll portal reminder",
+      from: { name: "Northgate HR", addr: "hr@northgate-logistics.example" },
+      replyTo: "hr@northgate-logistics.example",
+      subject: "Reminder: update your direct-deposit details before the 25th",
+      body: '<p>Hi everyone,</p><p>A reminder that any changes to direct-deposit details for the September payroll need to be entered in the payroll portal by end of day on the 25th.</p><p><a>https://northgate.payrollhub.example/login</a></p><p>If you have questions, reply to this email or stop by HR.</p><p>Thanks,<br>Northgate HR</p>',
+      s1: [
+        ["Displayed sender vs. sending domain", "Organisation's own domain", "ok"],
+        ["SPF / DKIM / DMARC", "PASS and aligned for northgate-logistics.example", "ok"],
+        ["Reply-To mismatch", "No", "ok"],
+        ["Displayed link vs. actual destination", "Match: northgate.payrollhub.example", "ok"],
+        ["Destination on the organisation's known-service list", "YES — approved payroll provider", "ok"],
+        ["Look-alike characters / shorteners / attachments", "None", "ok"],
+        ["Social-engineering cues", "Deadline present, but consistent with a routine payroll notice", "na"]
+      ],
+      s1escal: "PRELIMINARY SCORE <b>9 / 100</b> · THRESHOLD <b>40</b> · <b>NOT ESCALATED — ANSWER RETURNED FROM ENDPOINT</b>",
+      s2: [],
+      s2escal: "SKIPPED — BELOW THRESHOLD. AN EMPLOYEE OR ADMINISTRATOR CAN STILL REQUEST A FULL APPLIANCE CHECK.",
+      level: "low", title: "LOW RISK",
+      text: [
+        "This message was sent from your organisation's own email system and passed all sender checks.",
+        "The link goes exactly where it says it does: your organisation's approved payroll provider. No redirects, shortened links, or attachments were found.",
+        "Low risk is not zero risk. If anything about the timing or request seems unusual to you, confirm with HR directly."
+      ],
+      audit: [
+        ["sender_authentication", "PASS (aligned)", "ok", "SPF pass, DKIM pass, DMARC pass; From domain = org domain"],
+        ["reply_to_mismatch", "NO", "ok", "—"],
+        ["embedded_urls", "1", "na", "https://northgate.payrollhub.example/login"],
+        ["displayed_vs_actual_url", "MATCH", "ok", "—"],
+        ["known_organizational_destination", "YES", "ok", "payrollhub.example on IT's approved-service list"],
+        ["shortener_or_redirector", "NO", "ok", "—"],
+        ["attachments", "0", "na", "—"],
+        ["escalated_to_appliance", "NO", "na", "score 9 < threshold 40"]
+      ],
+      extra: "Most submissions should look like this. The value of a fast, confident LOW RISK is that employees keep using the button — and that the appliance's capacity is spent on the messages that need it."
+    }
+  ];
+
+  var cur = 0, timers = [], typing = null, reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+  function later(fn, ms) { if (reduced) { fn(); } else { timers.push(setTimeout(fn, ms)); } }
+  function clearAll() { timers.forEach(clearTimeout); timers = []; if (typing) { clearInterval(typing); typing = null; } }
+
+  function renderTabs() {
+    var t = $("tabs"); t.innerHTML = "";
+    SAMPLES.forEach(function (s, i) {
+      var b = document.createElement("button");
+      b.className = "tab" + (i === cur ? " on" : "");
+      b.textContent = (i + 1) + " · " + s.label;
+      b.onclick = function () { cur = i; load(); };
+      t.appendChild(b);
+    });
+  }
+
+  function renderMail(s) {
+    $("mail").innerHTML =
+      '<div class="mail-hdr">' +
+        '<div><span class="k">FROM</span><span class="v"><b>' + esc(s.from.name) + '</b> <span class="addr">&lt;' + esc(s.from.addr) + '&gt;</span></span></div>' +
+        '<div><span class="k">REPLY-TO</span><span class="v addr">' + esc(s.replyTo) + '</span></div>' +
+        '<div><span class="k">SUBJECT</span><span class="v"><b>' + esc(s.subject) + '</b></span></div>' +
+      '</div>' +
+      '<div class="mail-body">' + s.body + '</div>';
+  }
+
+  function checksHtml(rows) {
+    return rows.map(function (r) {
+      return '<li><span class="k">' + esc(r[0]) + '<small>' + esc(r[1]) + '</small></span><span class="r ' + r[2] + '">' + ({ok: "OK", warn: "FLAG", bad: "FAIL", na: "INFO"})[r[2]] + '</span></li>';
+    }).join("");
+  }
+
+  function load() {
+    clearAll();
+    var s = SAMPLES[cur];
+    renderTabs();
+    renderMail(s);
+    $("gen").disabled = false; $("gen").textContent = "Check Suspicious Email";
+    $("state").textContent = ""; $("state").className = "genstate";
+    $("stages").className = "stages";
+    ["s1", "s2", "s3"].forEach(function (id) { $(id).className = "stage"; $(id + "st").textContent = ""; $(id + "st").className = "st"; });
+    $("s1checks").innerHTML = ""; $("s2checks").innerHTML = ""; $("s1escal").innerHTML = ""; $("s2escal").innerHTML = "";
+    $("verdict").className = "verdict"; $("vtitle").textContent = ""; $("vtext").innerHTML = "";
+    $("audit").className = "audit";
+  }
+
+  function revealChecks(listId, rows, step, done) {
+    var ul = $(listId); ul.innerHTML = checksHtml(rows);
+    var items = ul.children;
+    Array.prototype.forEach.call(items, function (li, i) { later(function () { li.className = "in"; }, step * (i + 1)); });
+    later(done, step * (rows.length + 1));
+  }
+
+  function finish(s) {
+    clearAll();
+    $("vtext").innerHTML = s.text.map(function (p, i) { return '<p' + (i === s.text.length - 1 ? ' class="rec"' : '') + '>' + esc(p) + '</p>'; }).join("");
+    $("s3st").textContent = "COMPLETE"; $("s3st").className = "st ok";
+    $("state").textContent = "ASSESSMENT COMPLETE · " + ({high: "HIGH RISK", sus: "SUSPICIOUS", low: "LOW RISK"})[s.level];
+    $("state").className = "genstate done";
+    $("gen").textContent = "Check Suspicious Email"; $("gen").disabled = false;
+    $("audit-rows").innerHTML = s.audit.map(function (r) {
+      return '<tr><td class="fact">' + esc(r[0]) + '</td><td class="v ' + r[2] + '">' + esc(r[1]) + '</td><td class="src">' + esc(r[3]) + '</td></tr>';
+    }).join("");
+    $("audit-extra").innerHTML = s.extra ? "<b>Worth noticing:</b> " + esc(s.extra) : "";
+    $("audit").className = "audit show";
+  }
+
+  function stage3(s) {
+    $("s3").className = "stage on"; $("s3st").textContent = "WRITING"; $("s3st").className = "st run";
+    $("verdict").className = "verdict show " + s.level;
+    $("vtitle").textContent = s.title;
+    if (reduced) { finish(s); return; }
+    var words = s.text.join(" ¶ ").split(" "), i = 0, out = $("vtext");
+    out.innerHTML = '<span class="caret"></span>';
+    typing = setInterval(function () {
+      i += 2;
+      if (i >= words.length) { finish(s); return; }
+      out.innerHTML = esc(words.slice(0, i).join(" ")).replace(/ ¶ /g, "<br><br>").replace(/ ¶$/, "") + ' <span class="caret"></span>';
+    }, 60);
+  }
+
+  function stage2(s) {
+    if (!s.s2.length) {
+      $("s2").className = "stage on"; $("s2st").textContent = "SKIPPED"; $("s2st").className = "st skip";
+      $("s2escal").innerHTML = s.s2escal;
+      later(function () { stage3(s); }, 700);
+      return;
+    }
+    $("s2").className = "stage on"; $("s2st").textContent = "RUNNING"; $("s2st").className = "st run";
+    revealChecks("s2checks", s.s2, 420, function () {
+      $("s2escal").innerHTML = s.s2escal;
+      $("s2st").textContent = "DONE · ENVIRONMENT DESTROYED"; $("s2st").className = "st ok";
+      later(function () { stage3(s); }, 600);
+    });
+  }
+
+  function stage1(s) {
+    $("s1").className = "stage on"; $("s1st").textContent = "RUNNING"; $("s1st").className = "st run";
+    revealChecks("s1checks", s.s1, 300, function () {
+      $("s1escal").innerHTML = s.s1escal;
+      $("s1st").textContent = "DONE"; $("s1st").className = "st ok";
+      later(function () { stage2(s); }, 600);
+    });
+  }
+
+  $("gen").onclick = function () {
+    var s = SAMPLES[cur];
+    if ($("gen").textContent !== "Check Suspicious Email") { // second click = skip to end
+      clearAll();
+      $("s1checks").innerHTML = checksHtml(s.s1); Array.prototype.forEach.call($("s1checks").children, function (li) { li.className = "in"; });
+      $("s1escal").innerHTML = s.s1escal; $("s1").className = "stage on"; $("s1st").textContent = "DONE"; $("s1st").className = "st ok";
+      $("s2").className = "stage on";
+      if (s.s2.length) {
+        $("s2checks").innerHTML = checksHtml(s.s2); Array.prototype.forEach.call($("s2checks").children, function (li) { li.className = "in"; });
+        $("s2st").textContent = "DONE · ENVIRONMENT DESTROYED"; $("s2st").className = "st ok";
+      } else { $("s2st").textContent = "SKIPPED"; $("s2st").className = "st skip"; }
+      $("s2escal").innerHTML = s.s2escal;
+      $("s3").className = "stage on"; $("verdict").className = "verdict show " + s.level; $("vtitle").textContent = s.title;
+      finish(s);
+      return;
+    }
+    $("stages").className = "stages show";
+    $("state").textContent = "CHECKING…"; $("state").className = "genstate";
+    $("gen").textContent = "Skip to result";
+    stage1(s);
+  };
+
+  load();
+
+  // Deep-link/screenshot hook: #shot renders sample 1 fully assessed.
+  if (location.hash === "#shot") { $("gen").onclick(); $("gen").onclick(); }
+})();
+</script>
+
+</body>
+</html>
